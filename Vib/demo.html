@@ -1,0 +1,426 @@
+<meta charset="utf-8">
+<title>Publisher Verification — Hackadtech Demo</title>
+<style>
+  :root {
+    --page: #f7f8f6;
+    --surface: #fdfdfc;
+    --surface-2: #f0f2ee;
+    --ink: #0c0e0d;
+    --ink-2: #565b57;
+    --ink-3: #8a8f8a;
+    --hairline: #e2e4de;
+    --accent: #1baf7a;
+    --accent-text: #0e7a54;
+    --accent-wash: rgba(27, 175, 122, 0.10);
+    --good: #0ca30c;      --good-text: #006300;
+    --warn: #fab219;      --warn-text: #8a5c00;
+    --serious: #ec835a;   --serious-text: #9c3d15;
+    --critical: #d03b3b;  --critical-text: #b02525;
+    --neutral-seg: #b8bdb6;
+    --code-bg: #101412;
+    --code-ink: #cfe3d6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0d0f0e;
+      --surface: #171a18;
+      --surface-2: #1f2320;
+      --ink: #f2f4f2;
+      --ink-2: #b3bab4;
+      --ink-3: #7d837d;
+      --hairline: #2a2e2b;
+      --accent: #199e70;
+      --accent-text: #3ecf98;
+      --accent-wash: rgba(25, 158, 112, 0.16);
+      --good-text: #3ecf3e;
+      --warn-text: #ffcb52;
+      --serious-text: #f5a181;
+      --critical-text: #ef6b6b;
+      --neutral-seg: #565b57;
+      --code-bg: #0a0d0b;
+      --code-ink: #b9d2c2;
+    }
+  }
+  :root[data-theme="dark"] {
+    --page: #0d0f0e; --surface: #171a18; --surface-2: #1f2320;
+    --ink: #f2f4f2; --ink-2: #b3bab4; --ink-3: #7d837d; --hairline: #2a2e2b;
+    --accent: #199e70; --accent-text: #3ecf98; --accent-wash: rgba(25,158,112,0.16);
+    --good-text: #3ecf3e; --warn-text: #ffcb52; --serious-text: #f5a181;
+    --critical-text: #ef6b6b; --neutral-seg: #565b57;
+    --code-bg: #0a0d0b; --code-ink: #b9d2c2;
+  }
+  :root[data-theme="light"] {
+    --page: #f7f8f6; --surface: #fdfdfc; --surface-2: #f0f2ee;
+    --ink: #0c0e0d; --ink-2: #565b57; --ink-3: #8a8f8a; --hairline: #e2e4de;
+    --accent: #1baf7a; --accent-text: #0e7a54; --accent-wash: rgba(27,175,122,0.10);
+    --good-text: #006300; --warn-text: #8a5c00; --serious-text: #9c3d15;
+    --critical-text: #b02525; --neutral-seg: #b8bdb6;
+    --code-bg: #101412; --code-ink: #cfe3d6;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--page);
+    color: var(--ink);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  .mono { font-family: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace; }
+  .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
+
+  /* ---------- hero ---------- */
+  header { padding: 56px 0 36px; }
+  .eyebrow {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent-text); display: flex; align-items: center; gap: 10px;
+  }
+  .eyebrow::before { content: ""; width: 22px; height: 2px; background: var(--accent); }
+  h1 {
+    margin: 14px 0 10px; font-size: clamp(30px, 4.6vw, 46px); line-height: 1.06;
+    font-weight: 800; letter-spacing: -0.022em; text-wrap: balance; max-width: 18ch;
+  }
+  .lede { color: var(--ink-2); max-width: 62ch; margin: 0; font-size: 17px; }
+
+  /* pipeline trace */
+  .trace {
+    margin-top: 30px; background: var(--code-bg); color: var(--code-ink);
+    border-radius: 10px; padding: 16px 20px; overflow-x: auto;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 13px;
+    display: flex; gap: 0; align-items: center; white-space: nowrap;
+  }
+  .trace .step { display: inline-flex; flex-direction: column; gap: 2px; }
+  .trace .step b { color: #fff; font-weight: 600; }
+  .trace .step span { color: rgba(207, 227, 214, 0.62); font-size: 11.5px; }
+  .trace .arrow { margin: 0 14px; color: #3ecf98; }
+
+  /* ---------- sections ---------- */
+  section { padding: 26px 0; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 16px; }
+  .sec-head h2 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+  .sec-head .note { color: var(--ink-3); font-size: 13px; }
+
+  /* stat tiles */
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+  .tile {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .tile .label { font-size: 12.5px; color: var(--ink-2); }
+  .tile .value { font-size: 30px; font-weight: 650; letter-spacing: -0.01em; margin-top: 2px; }
+  .tile .sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+
+  /* aggregate stacked bar */
+  .aggbar-card {
+    margin-top: 12px; background: var(--surface); border: 1px solid var(--hairline);
+    border-radius: 10px; padding: 14px 16px;
+  }
+  .aggbar-card .label { font-size: 12.5px; color: var(--ink-2); margin-bottom: 10px; }
+  .stackbar { display: flex; height: 20px; border-radius: 5px; overflow: hidden; gap: 2px; background: var(--page); }
+  .stackbar .seg { min-width: 3px; }
+  .stackbar .seg:first-child { border-radius: 5px 0 0 5px; }
+  .stackbar .seg:last-child { border-radius: 0 5px 5px 0; }
+  .seg.v { background: var(--good); }
+  .seg.nv { background: var(--critical); }
+  .seg.u { background: var(--neutral-seg); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; font-size: 12.5px; color: var(--ink-2); }
+  .legend .key { display: inline-flex; align-items: center; gap: 6px; }
+  .legend .sw { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+  .legend b { color: var(--ink); font-weight: 600; }
+
+  /* ---------- publisher rows ---------- */
+  .pubs { display: flex; flex-direction: column; gap: 12px; }
+  .pub {
+    background: var(--surface); border: 1px solid var(--hairline); border-radius: 12px;
+    overflow: hidden;
+  }
+  .pub summary {
+    list-style: none; cursor: pointer; padding: 16px 18px;
+    display: grid; gap: 6px 18px; align-items: center;
+    grid-template-columns: minmax(210px, 1.5fr) minmax(120px, 1fr) minmax(150px, 1fr) minmax(140px, 1.2fr) 34px;
+  }
+  .pub summary::-webkit-details-marker { display: none; }
+  .pub summary:hover { background: var(--surface-2); }
+  .pub summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .pub .who .name { font-weight: 650; font-size: 15.5px; line-height: 1.25; }
+  .pub .who .ident {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 12px; color: var(--ink-3); margin-top: 2px;
+  }
+  .chiprow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .chip {
+    font-size: 11.5px; padding: 2px 8px; border-radius: 999px;
+    background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--hairline);
+  }
+  .chip.type { background: var(--accent-wash); color: var(--accent-text); border-color: transparent; font-weight: 600; }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 650;
+    padding: 4px 10px; border-radius: 999px; white-space: nowrap; width: fit-content;
+  }
+  .badge.verified { background: rgba(12,163,12,0.12); color: var(--good-text); }
+  .badge.partial { background: rgba(250,178,25,0.16); color: var(--warn-text); }
+  .badge.notverified { background: rgba(208,59,59,0.12); color: var(--critical-text); }
+
+  .cell-label { font-size: 10.5px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 4px; }
+  .minibar-wrap { min-width: 130px; }
+  .minibar { display: flex; height: 12px; gap: 2px; border-radius: 4px; overflow: hidden; }
+  .minibar .seg { min-width: 3px; }
+  .minibar-caption { font-size: 11.5px; color: var(--ink-2); margin-top: 5px; }
+  .minibar-caption b { color: var(--ink); }
+  .empty-note { font-size: 12px; color: var(--ink-3); font-style: italic; }
+
+  .meter-wrap { min-width: 140px; }
+  .meter-row { display: flex; align-items: center; gap: 10px; }
+  .meter { flex: 1; height: 10px; border-radius: 5px; overflow: hidden; }
+  .meter .fill { height: 100%; border-radius: 5px 4px 4px 5px; }
+  .risk-Low .meter { background: rgba(12,163,12,0.16); }
+  .risk-Low .meter .fill { background: var(--good); }
+  .risk-Medium .meter { background: rgba(250,178,25,0.20); }
+  .risk-Medium .meter .fill { background: var(--warn); }
+  .risk-High .meter { background: rgba(208,59,59,0.16); }
+  .risk-High .meter .fill { background: var(--critical); }
+  .meter-score { font-weight: 700; font-size: 15px; min-width: 2ch; }
+  .risk-label { font-size: 11.5px; margin-top: 4px; font-weight: 600; }
+  .risk-Low .risk-label { color: var(--good-text); }
+  .risk-Medium .risk-label { color: var(--warn-text); }
+  .risk-High .risk-label { color: var(--critical-text); }
+
+  .caret { justify-self: end; color: var(--ink-3); transition: transform 0.15s; }
+  .pub[open] .caret { transform: rotate(90deg); }
+  @media (prefers-reduced-motion: reduce) { .caret { transition: none; } }
+
+  .pub .detail {
+    border-top: 1px solid var(--hairline); padding: 16px 18px;
+    display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px;
+  }
+  .detail h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); font-weight: 650; }
+  .kv { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; font-size: 13.5px; }
+  .kv dt { color: var(--ink-2); margin: 0; }
+  .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  .anoms { margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); }
+  .anoms li { margin-bottom: 4px; }
+  .anoms li::marker { color: var(--serious); }
+  .none-found { font-size: 13.5px; color: var(--good-text); }
+  .rec { margin-top: 10px; font-size: 13.5px; color: var(--ink-2); border-left: 3px solid var(--accent); padding-left: 10px; }
+
+  .ssp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 4px; }
+  .ssp-table td { padding: 3px 8px 3px 0; border-bottom: 1px solid var(--hairline); }
+  .ssp-table tr:last-child td { border-bottom: 0; }
+  .ssp-table .s-dom { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; }
+  .ssp-table .s-id { color: var(--ink-3); font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; }
+  .s-status { font-weight: 600; white-space: nowrap; }
+  .s-status.ok { color: var(--good-text); }
+  .s-status.bad { color: var(--critical-text); }
+  .s-status.na { color: var(--ink-3); }
+  .more-note { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
+
+  /* JSON peek + footer */
+  .json-peek {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 10px;
+    padding: 16px 20px; overflow-x: auto; font-size: 12.5px; line-height: 1.5;
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    max-height: 420px; overflow-y: auto; margin: 0;
+  }
+  .howto { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+  .howto .card { background: var(--surface); border: 1px solid var(--hairline); border-radius: 10px; padding: 14px 16px; }
+  .howto .card h3 { margin: 0 0 6px; font-size: 13.5px; }
+  .howto code {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: 12px;
+    background: var(--surface-2); padding: 1px 6px; border-radius: 4px;
+  }
+  footer { padding: 30px 0 48px; color: var(--ink-3); font-size: 12.5px; border-top: 1px solid var(--hairline); margin-top: 30px; }
+
+  @media (max-width: 760px) {
+    .pub summary { grid-template-columns: 1fr 1fr; }
+    .pub .who { grid-column: 1 / -1; }
+    .caret { display: none; }
+    .pub .detail { grid-template-columns: 1fr; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Hackadtech · working prototype · live sample run</p>
+    <h1>Who is really selling this inventory?</h1>
+    <p class="lede">
+      One identifier in — a domain, a Play Store package, or an App Store ID — and the pipeline
+      detects the inventory type, pulls the publisher's metadata, classifies it against IAB Content
+      Taxonomy v3.0, cross-checks every ads.txt / app-ads.txt entry against each SSP's sellers.json,
+      and scores the supply path for spoofing risk.
+    </p>
+    <div class="trace" role="img" aria-label="Pipeline: detect, scrape, classify, verify, score">
+      <span class="step"><b>detect</b><span>web · android · ios</span></span><span class="arrow">──▶</span>
+      <span class="step"><b>scrape</b><span>store + homepage metadata</span></span><span class="arrow">──▶</span>
+      <span class="step"><b>classify</b><span>IAB taxonomy v3.0</span></span><span class="arrow">──▶</span>
+      <span class="step"><b>verify</b><span>ads.txt × sellers.json</span></span><span class="arrow">──▶</span>
+      <span class="step"><b>score</b><span>trust 0–100 + anomalies</span></span>
+    </div>
+  </header>
+
+  <section>
+    <div class="sec-head"><h2>Sample run</h2><span class="note" id="run-note"></span></div>
+    <div class="tiles" id="tiles"></div>
+    <div class="aggbar-card">
+      <div class="label">Every declared seller account in the sample, checked against its SSP's sellers.json</div>
+      <div class="stackbar" id="aggbar"></div>
+      <div class="legend" id="agglegend"></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Publisher results</h2><span class="note">click a row for the evidence</span></div>
+    <div class="pubs" id="pubs"></div>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Raw output</h2><span class="note">one publisher's full JSON report, as returned by the API</span></div>
+    <pre class="json-peek" id="jsonpeek"></pre>
+  </section>
+
+  <section>
+    <div class="sec-head"><h2>Run it yourself</h2></div>
+    <div class="howto">
+      <div class="card">
+        <h3>Batch (CSV in → CSV/JSON out)</h3>
+        <p style="margin:0; font-size:13px; color:var(--ink-2);"><code>python -m pubverify.cli sample_input.csv --out output</code></p>
+      </div>
+      <div class="card">
+        <h3>API</h3>
+        <p style="margin:0; font-size:13px; color:var(--ink-2);"><code>uvicorn api:app --port 8000</code> then
+        <code>GET /verify/one?identifier=espn.com</code> · <code>POST /verify</code> · <code>POST /verify/csv</code></p>
+      </div>
+      <div class="card">
+        <h3>AI mode</h3>
+        <p style="margin:0; font-size:13px; color:var(--ink-2);">Set <code>ANTHROPIC_API_KEY</code> to switch classification and risk analysis
+        from deterministic heuristics to Claude (<code>claude-opus-4-8</code>, structured outputs).</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    Built with Python · requests + BeautifulSoup for collection · Claude API for classification &amp; risk analysis ·
+    FastAPI wrapper. All numbers on this page come from a real run against live ads.txt, app-ads.txt and sellers.json files.
+  </footer>
+</div>
+
+<script id="report-data" type="application/json">__REPORT_JSON__</script>
+<script>
+  const reports = JSON.parse(document.getElementById("report-data").textContent);
+
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const num = (n) => Number(n).toLocaleString("en-US");
+
+  // ---- aggregate stats ----
+  const allSsps = reports.flatMap((r) => r.ssps || []);
+  const count = (status) => allSsps.filter((s) => s.verification === status).length;
+  const verified = count("Verified"), notVerified = count("Not Verified"), unable = count("Unable to Verify");
+  const totalEntries = allSsps.length;
+  const avgTrust = Math.round(reports.reduce((a, r) => a + (r.trust_score || 0), 0) / reports.length);
+  const fullyVerified = reports.filter((r) => r.verification_status === "Verified").length;
+
+  document.getElementById("run-note").textContent =
+    `${reports.length} publishers · live network run · heuristic mode (no API key on the demo box)`;
+
+  document.getElementById("tiles").innerHTML = [
+    { label: "Publishers checked", value: reports.length, sub: "web, Android and iOS" },
+    { label: "Seller declarations parsed", value: num(totalEntries), sub: "unique SSP + publisher-ID pairs" },
+    { label: "Confirmed in sellers.json", value: num(verified), sub: `${Math.round((verified / Math.max(verified + notVerified, 1)) * 100)}% of decidable checks` },
+    { label: "Average trust score", value: avgTrust, sub: `${fullyVerified} of ${reports.length} fully verified` },
+  ].map((t) => `<div class="tile"><div class="label">${t.label}</div><div class="value">${t.value}</div><div class="sub">${t.sub}</div></div>`).join("");
+
+  const segHTML = (counts, total) => {
+    const seg = (n, cls, label) => n > 0
+      ? `<div class="seg ${cls}" style="flex:${n}" title="${label}: ${num(n)}" role="img" aria-label="${label}: ${num(n)}"></div>` : "";
+    return seg(counts.v, "v", "Verified") + seg(counts.nv, "nv", "Mismatch") + seg(counts.u, "u", "Unreachable / skipped");
+  };
+  document.getElementById("aggbar").innerHTML = segHTML({ v: verified, nv: notVerified, u: unable }, totalEntries);
+  document.getElementById("agglegend").innerHTML = [
+    ["v", "var(--good)", "Verified — seller account found", verified],
+    ["nv", "var(--critical)", "Mismatch — no matching seller_id", notVerified],
+    ["u", "var(--neutral-seg)", "Unreachable or beyond fetch cap", unable],
+  ].map(([_, sw, label, n]) => `<span class="key"><span class="sw" style="background:${sw}"></span>${label}: <b>${num(n)}</b></span>`).join("");
+
+  // ---- publisher rows ----
+  const badge = (status) => {
+    if (status === "Verified") return `<span class="badge verified">✓ Verified</span>`;
+    if (status === "Partially Verified") return `<span class="badge partial">◐ Partially verified</span>`;
+    return `<span class="badge notverified">✕ ${esc(status)}</span>`;
+  };
+
+  const typeIcon = { Website: "web", Android: "android", iOS: "ios" };
+
+  document.getElementById("pubs").innerHTML = reports.map((r, i) => {
+    const ssps = r.ssps || [];
+    const c = {
+      v: ssps.filter((s) => s.verification === "Verified").length,
+      nv: ssps.filter((s) => s.verification === "Not Verified").length,
+      u: ssps.filter((s) => s.verification === "Unable to Verify").length,
+    };
+    const sig = r.signals || {};
+    const isApp = r.inventory_type !== "Website";
+    const missing = r.ads_txt_status && r.ads_txt_status.startsWith("Missing");
+    const anomalies = r.anomalies || [];
+
+    const kvRows = [
+      ["Developer", r.developer],
+      ["Developer domain", r.developer_domain],
+      [isApp ? "app-ads.txt" : "ads.txt", r.ads_txt_url || (missing ? "not found" : "")],
+      ["IAB category", r.primary_iab_category + (r.secondary_iab_categories?.length ? " · " + r.secondary_iab_categories.join(" · ") : "")],
+      isApp ? ["Downloads", sig.downloads && sig.downloads !== 0 ? sig.downloads : ""] : ["HTTPS", sig.https ? "yes" : "no"],
+      isApp ? ["Reviews", sig.review_count ? num(sig.review_count) : ""] : ["Domain registered", sig.domain_age],
+      !isApp ? ["Ad-tech refs / slots on homepage", `${sig.ad_requests ?? 0} / ${sig.ad_slots ?? 0}`] : ["Rating", sig.ratings ? Number(sig.ratings).toFixed(1) + " ★" : ""],
+    ].filter(([_, v]) => v !== "" && v != null);
+
+    const sspRows = ssps.slice(0, 8).map((s) => {
+      const cls = s.verification === "Verified" ? "ok" : s.verification === "Not Verified" ? "bad" : "na";
+      const mark = s.verification === "Verified" ? "✓" : s.verification === "Not Verified" ? "✕" : "–";
+      return `<tr><td class="s-dom">${esc(s.name)}</td><td class="s-id">${esc(s.publisher_id)}</td><td>${esc(s.relationship)}</td><td class="s-status ${cls}">${mark} ${esc(s.verification)}</td></tr>`;
+    }).join("");
+
+    return `<details class="pub risk-${esc(r.risk_level)}" ${i === 0 ? "open" : ""}>
+      <summary>
+        <div class="who">
+          <div class="name">${esc(r.publisher_name)}</div>
+          <div class="ident">${esc(r.identifier)}</div>
+          <div class="chiprow">
+            <span class="chip type">${esc(r.inventory_type)}</span>
+            <span class="chip">${esc(r.primary_iab_category)}</span>
+          </div>
+        </div>
+        <div><div class="cell-label">Supply path</div>${badge(r.verification_status)}</div>
+        <div class="minibar-wrap"><div class="cell-label">SSP checks</div>
+          ${ssps.length
+            ? `<div class="minibar">${segHTML(c, ssps.length)}</div>
+               <div class="minibar-caption"><b>${num(c.v)}</b> verified${c.nv ? ` · <b>${num(c.nv)}</b> mismatch` : ""}${c.u ? ` · ${num(c.u)} n/a` : ""}</div>`
+            : `<div class="empty-note">${missing ? (isApp ? "no app-ads.txt published" : "no ads.txt published") : "none declared"}</div>`}
+        </div>
+        <div class="meter-wrap"><div class="cell-label">Trust score</div>
+          <div class="meter-row"><div class="meter"><div class="fill" style="width:${r.trust_score}%"></div></div>
+          <span class="meter-score">${r.trust_score}</span></div>
+          <div class="risk-label">${esc(r.risk_level)} risk</div>
+        </div>
+        <span class="caret" aria-hidden="true">▸</span>
+      </summary>
+      <div class="detail">
+        <div>
+          <h3>Evidence</h3>
+          <dl class="kv">${kvRows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>
+          <h3 style="margin-top:14px;">Anomalies</h3>
+          ${anomalies.length ? `<ul class="anoms">${anomalies.map((a) => `<li>${esc(a)}</li>`).join("")}</ul>` : `<p class="none-found">✓ none detected</p>`}
+          <p class="rec">${esc(r.recommendation)}</p>
+        </div>
+        <div>
+          <h3>Seller declarations (first ${Math.min(ssps.length, 8)} of ${num(ssps.length)})</h3>
+          ${ssps.length ? `<table class="ssp-table"><tbody>${sspRows}</tbody></table>` : `<p class="empty-note">Nothing to verify — the developer domain publishes no ${isApp ? "app-ads.txt" : "ads.txt"}. Buyers cannot validate this supply path.</p>`}
+          ${ssps.length > 8 ? `<p class="more-note">+ ${num(ssps.length - 8)} more in the JSON report</p>` : ""}
+        </div>
+      </div>
+    </details>`;
+  }).join("");
+
+  // ---- JSON peek: most interesting row (has anomalies + ssps) ----
+  const peek = reports.find((r) => (r.ssps || []).length && (r.anomalies || []).length) || reports[0];
+  const trimmed = { ...peek, ssps: (peek.ssps || []).slice(0, 5).concat((peek.ssps || []).length > 5 ? [`… ${num(peek.ssps.length - 5)} more`] : []) };
+  document.getElementById("jsonpeek").textContent = JSON.stringify(trimmed, null, 2);
+</script>

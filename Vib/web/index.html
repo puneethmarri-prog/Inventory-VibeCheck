@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PubVerify — AI Publisher Verification &amp; Intelligence</title>
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='10' fill='%231baf7a'/><path d='M7.5 12.5l3 3 6-7' stroke='white' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand">
+      <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="var(--accent)"/><path d="M7.5 12.5l3 3 6-7" stroke="var(--accent-contrast)" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div><b>PubVerify</b><span>Publisher Intelligence</span></div>
+    </div>
+    <nav>
+      <a href="#/dashboard" data-route="dashboard"><span class="ni">▦</span>Dashboard</a>
+      <a href="#/results" data-route="results"><span class="ni">☰</span>Verification Results</a>
+      <a href="#/domain" data-route="domain"><span class="ni">⌖</span>Domain Verification</a>
+      <a href="#/apps" data-route="apps"><span class="ni">▣</span>App Intelligence</a>
+      <a href="#/settings" data-route="settings"><span class="ni">⚙</span>Settings</a>
+    </nav>
+    <div class="side-foot">
+      <span class="ai-badge" id="ai-badge" title="Classification & risk analysis mode">…</span>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <form id="global-search" role="search">
+        <input type="search" id="global-search-input" placeholder="Search publisher, domain or bundle ID…" aria-label="Search publishers">
+      </form>
+      <button class="btn ghost" id="theme-toggle" aria-label="Toggle color theme">◐</button>
+    </header>
+    <main id="view" class="view" tabindex="-1"></main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal-backdrop" hidden>
+  <div class="modal" role="dialog" aria-modal="true" id="modal">
+    <button class="modal-close btn ghost" id="modal-close" aria-label="Close">✕</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
